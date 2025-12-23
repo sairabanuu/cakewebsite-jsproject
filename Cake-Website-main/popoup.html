@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        /* Order popup */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 9999;
+}
+
+.popup.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.popup-box {
+  background: #fff;
+  padding: 30px;
+  width: 320px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+    </style>
+</head>
+<body>
+    <!-- ORDER SUCCESS POPUP -->
+<div id="orderPopup" class="popup">
+  <div class="popup-box">
+    <h2>🎉 Order Successful!</h2>
+    <p>Your cake order has been placed.</p>
+    <button id="okBtn" type="button">OK</button>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const orderFormBtn = document.getElementById("orderBtn");
+    const popup = document.getElementById("orderPopup");
+    const okBtn = document.getElementById("okBtn");
+
+    let autoClose;
+
+    // Submit button click
+    orderFormBtn.addEventListener("click", function (e) {
+      e.preventDefault(); // 🔴 VERY IMPORTANT (stops reload)
+
+      popup.classList.add("active");
+
+      // auto close after 2 seconds
+      autoClose = setTimeout(() => {
+        popup.classList.remove("active");
+      }, 2000);
+    });
+
+    // OK button close
+    okBtn.addEventListener("click", function () {
+      clearTimeout(autoClose);
+      popup.classList.remove("active");
+      // optional redirect
+      // window.location.href = "index.html";
+    });
+
+    // Click outside popup to close
+    popup.addEventListener("click", function (e) {
+      if (e.target === popup) {
+        clearTimeout(autoClose);
+        popup.classList.remove("active");
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

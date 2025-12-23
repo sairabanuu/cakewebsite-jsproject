@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<title>Cart History</title>
+<style>
+
+/* ---------- Page background ---------- */
+body {
+  margin: 0;
+  font-family: "Poppins", "Inter", sans-serif;
+  background: radial-gradient(1000px 600px at 10% 10%, #fff2ea 0%, transparent 20%),
+              radial-gradient(800px 500px at 90% 90%, #ffe6f0 0%, transparent 18%),
+              linear-gradient(180deg, #fff7f1, #ffeef7 60%);
+  padding: 40px 16px;
+}
+
+/* ---------- Center Box ---------- */
+.cart-card {
+  max-width: 760px;
+  margin: auto;
+  background: #fff9f6;
+  border-radius: 10px;
+  box-shadow: 0 10px 15px rgba(60, 40, 20, 0.10);
+  overflow: hidden;
+}
+
+/* ---------- Header ---------- */
+.cart-header {
+  padding: 20px 24px;
+  background: #ffcedd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart-header h2 {
+  margin: 0;
+  color: #4a2a2a;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #ff9fb5;
+  color: #3d1e1e;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 0 4px 8px rgba(255, 140, 160, 0.3);
+}
+.btn:hover { opacity: .9; }
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #f5c5cd;
+  color: #3d1e1e;
+}
+
+/* ---------- Table ---------- */
+.table-wrap {
+  padding: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+thead th {
+  background: #ffb7c8;
+  color: #4a2a2a;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+tbody td {
+  padding: 12px;
+  background: #ffe7ec;
+  border-bottom: 1px solid #ffd3dd;
+  color: #4a2a2a;
+}
+
+tbody tr:nth-child(even) td {
+  background: #ffdbe4;
+}
+
+/* product image */
+.item-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+}
+
+/* quantity buttons */
+.qty button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: #ffb4c6;
+  cursor: pointer;
+  font-weight: bold;
+  color: #432020;
+}
+
+.qty span {
+  padding: 0 10px;
+  font-weight: bold;
+  color: #432020;
+}
+
+/* ---------- Footer ---------- */
+.cart-footer {
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  background: #ffd3df;
+}
+
+.total-left {
+  font-weight: 600;
+  color: #4a2a2a;
+}
+
+.total-right {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2e4700;
+}
+
+
+</style>
+</head>
+<body>
+
+
+<div class="cart-card">
+
+  <div class="cart-header">
+    <h2>🧁 Your Cart</h2>
+    <div>
+      <button class="btn ghost" onclick="location.href='index.html'">Back</button>
+      <button id="clearCart" class="btn">Clear Cart</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Price</th>
+          <th>Qty</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="cart-body"></tbody>
+    </table>
+  </div>
+
+  <div class="cart-footer">
+    <div class="total-left">Items: <span id="itemCount">0</span></div>
+    <div class="total-right">₹ <span id="grandTotal">0</span></div>
+  </div>
+
+</div>
+
+<script>
+
+// Load cart from localStorage
+let cart = JSON.parse(localStorage.getItem("cartList")) || [];
+
+// Render cart
+function renderCart() {
+  const tbody = document.getElementById("cart-body");
+  const itemCount = document.getElementById("itemCount");
+  const grandTotal = document.getElementById("grandTotal");
+
+  tbody.innerHTML = "";
+  let totalItems=0;
+  let grand = 0;
+ 
+
+  if (cart.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:25px;">Cart is empty</td></tr>`;
+    itemCount.innerText = 0;
+    grandTotal.innerText = 0;
+    return;
+  }
+
+  cart.forEach(item => {
+    const total = item.price * item.qty;
+    totalItems += item.qty;
+    grand += total;
+
+    let row = `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="item-img" style="background-image:url('${item.img}')"></div>
+            <div><b>${item.name}</b></div>
+          </div>
+        </td>
+        <td>₹${item.price}</td>
+        <td>
+          <div class="qty">
+            <button onclick="changeQty('${item.name}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty('${item.name}', 1)">+</button>
+          </div>
+        </td>
+        <td>₹${total}</td>
+      </tr>
+    `;
+
+    tbody.innerHTML += row;
+  });
+
+  itemCount.innerText = totalItems;
+  grandTotal.innerText = grand;
+}
+
+
+// Change Qty
+function changeQty(name, change) {
+  let index = cart.findIndex(x => x.name === name);
+  if (index === -1) return;
+
+  cart[index].qty += change;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+
+  save();
+}
+
+// Clear Cart
+document.getElementById("clearCart").onclick = () => {
+  if (confirm("Clear the cart?")) {
+    cart = [];
+    save();
+  }
+};
+
+// Save & Refresh
+function save() {
+  localStorage.setItem("cartList", JSON.stringify(cart));
+  renderCart();
+}
+
+// Initial load
+renderCart();
+
+</script>
+
+</body>
+</html>
